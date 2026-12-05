@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calendario-plus-v10';
+const CACHE_NAME = 'calendario-plus-v12';
 const ASSETS = [
     './',
     './index.html',

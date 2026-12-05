@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Setup PDF.js
-    const pdfjsLib = window['pdfjs-dist/build/pdf'];
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
 
     // DOM Elements
     const uploadSection = document.getElementById('upload-section');
@@ -30,11 +29,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const copySyncLinkBtn = document.getElementById('copy-sync-link-btn');
     const qrcodeContainer = document.getElementById('qrcode-container');
 
+    // Logo action
+    const logoBtn = document.getElementById('logo-btn');
+    if (logoBtn) {
+        logoBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.open('https://linktr.ee/CoScienze', '_blank', 'noopener,noreferrer');
+        });
+    }
+
     // Manual form elements
     const showManualFormBtn = document.getElementById('show-manual-form-btn');
     const manualExamForm = document.getElementById('manual-exam-form');
     const saveManualBtn = document.getElementById('save-manual-btn');
     const cancelManualBtn = document.getElementById('cancel-manual-btn');
+
+    if (!pdfjsLib) {
+        uploadStatus.textContent = 'Errore: libreria PDF.js non caricata. Controlla la connessione e ricarica la pagina.';
+        return;
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     let allExams = []; 
     let groupedExams = {}; 
@@ -98,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Avvia caricamento al lancio
-    window.addEventListener('DOMContentLoaded', loadDatabase);
+    loadDatabase();
 
     // Manual form logic
     showManualFormBtn.addEventListener('click', () => {
@@ -155,12 +169,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function getBadgeHtml(yearLevel) {
         if (!yearLevel || yearLevel === 'Altro') return '';
         let cls = 'badge-anno-altro';
-        let icon = '📌';
-        if (yearLevel === '1° Anno') { cls = 'badge-anno-1'; icon = '📘'; }
-        else if (yearLevel === '2° Anno') { cls = 'badge-anno-2'; icon = '📙'; }
-        else if (yearLevel === '3° Anno') { cls = 'badge-anno-3'; icon = '📗'; }
-        else if (yearLevel === 'Magistrale') { cls = 'badge-anno-mag'; icon = '🎓'; }
-        return `<span class="year-badge ${cls}">${icon} ${yearLevel}</span>`;
+        if (yearLevel === '1° Anno') { cls = 'badge-anno-1'; }
+        else if (yearLevel === '2° Anno') { cls = 'badge-anno-2'; }
+        else if (yearLevel === '3° Anno') { cls = 'badge-anno-3'; }
+        else if (yearLevel === 'Magistrale') { cls = 'badge-anno-mag'; }
+        return `<span class="year-badge ${cls}">${yearLevel}</span>`;
     }
 
     // Close autocomplete when clicking outside
@@ -248,13 +261,13 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'result-card fade-in';
             card.innerHTML = `
                 ${badgeHtml}
-                <h3>📅 Appello: ${exam.dateStr}</h3>
+                <h3>Appello: ${exam.dateStr}</h3>
                 <div class="info-grid">
-                    <p><strong>⏰ Ora:</strong> ${exam.ora}</p>
-                    <p><strong>📍 Aula / Note:</strong> ${exam.aula}</p>
+                    <p><strong>Ora:</strong> ${exam.ora}</p>
+                    <p><strong>Aula / Note:</strong> ${exam.aula}</p>
                 </div>
                 <button class="btn" ${isSaved ? 'disabled' : ''}>
-                    ${isSaved ? '✓ Già Salvato' : '📌 Salva Promemoria'}
+                    ${isSaved ? 'Già salvato' : 'Salva esame'}
                 </button>
             `;
 
@@ -263,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.addEventListener('click', () => {
                     saveExam(exam);
                     btn.disabled = true;
-                    btn.textContent = '✓ Già Salvato';
+                    btn.textContent = 'Già salvato';
                 });
             }
 
@@ -518,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (savedExams.length === 0) {
-            savedExamsList.innerHTML = '<div class="empty-state fade-in"><span>📭</span> Nessun esame salvato.<br><span style="font-size: 1rem; margin-top:5px;">Cerca una materia per aggiungerla al tuo calendario!</span></div>';
+            savedExamsList.innerHTML = '<div class="empty-state fade-in">Nessun esame salvato.<br><span style="font-size: 0.95rem; margin-top:5px; opacity: 0.85;">Cerca una materia per aggiungerla al tuo calendario!</span></div>';
             return;
         }
 
@@ -537,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 `;
             } else {
-                countdownHtml = `<p style="color: var(--success); font-weight: 600; margin: 10px 0;">Oggi è il giorno dell'esame! In bocca al lupo! 🍀</p>`;
+                countdownHtml = `<p style="color: var(--success); font-weight: 600; margin: 10px 0;">Oggi è il giorno dell'esame! In bocca al lupo.</p>`;
             }
 
             const card = document.createElement('div');
@@ -548,13 +561,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${badgeHtml}
                 <h3>${exam.examName}</h3>
                 <div class="info-grid">
-                    <p><strong>👨‍🏫 Docente:</strong> ${exam.profName}</p>
-                    <p><strong>📅 Data:</strong> ${exam.dateStr}</p>
-                    <p><strong>⏰ Ora:</strong> ${exam.ora}</p>
-                    <p><strong>📍 Aula:</strong> ${exam.aula}</p>
+                    <p><strong>Docente:</strong> ${exam.profName}</p>
+                    <p><strong>Data:</strong> ${exam.dateStr}</p>
+                    <p><strong>Ora:</strong> ${exam.ora}</p>
+                    <p><strong>Aula:</strong> ${exam.aula}</p>
                 </div>
                 ${countdownHtml}
-                <button class="btn btn-danger">🗑️ Rimuovi</button>
+                <button class="btn btn-danger">Rimuovi</button>
             `;
 
             card.querySelector('button').addEventListener('click', () => removeExam(exam.id));
@@ -570,19 +583,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            let shareText = "📚 I MIEI PROSSIMI ESAMI (CalendarioPLUS):\n\n";
+            let shareText = "I MIEI PROSSIMI ESAMI (CalendarioPLUS):\n\n";
             savedExams.forEach((exam, idx) => {
                 const yr = exam.yearLevel && exam.yearLevel !== 'Altro' ? ` [${exam.yearLevel}]` : '';
-                shareText += `${idx + 1}. 📖 ${exam.examName}${yr}\n`;
-                shareText += `   📅 Data: ${exam.dateStr}`;
+                shareText += `${idx + 1}. ${exam.examName}${yr}\n`;
+                shareText += `   Data: ${exam.dateStr}`;
                 if (exam.ora && exam.ora !== 'N/D') shareText += ` ore ${exam.ora}`;
-                shareText += `\n   👨‍🏫 Prof: ${exam.profName}\n`;
+                shareText += `\n   Docente: ${exam.profName}\n`;
                 if (exam.aula && exam.aula !== 'Non specificata' && exam.aula !== 'N/D') {
-                    shareText += `   📍 Aula: ${exam.aula}\n`;
+                    shareText += `   Aula: ${exam.aula}\n`;
                 }
                 shareText += `\n`;
             });
-            shareText += "Organizzato con CalendarioPLUS ✨";
+            shareText += "Organizzato con CalendarioPLUS";
 
             if (navigator.share) {
                 try {
@@ -598,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Fallback: Copia negli appunti
             navigator.clipboard.writeText(shareText).then(() => {
-                alert("📋 Elenco esami copiato negli appunti! Ora puoi incollarlo su WhatsApp, Telegram o nei tuoi gruppi di studio.");
+                alert("Elenco esami copiato negli appunti! Ora puoi incollarlo su WhatsApp, Telegram o nei tuoi gruppi di studio.");
             }).catch(() => {
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
             });
@@ -613,7 +626,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const confirmClear = confirm("⚠️ Sei sicuro di voler cancellare TUTTI gli esami salvati dal tuo calendario?");
+            const confirmClear = confirm("Sei sicuro di voler cancellare TUTTI gli esami salvati dal tuo calendario?");
             if (confirmClear) {
                 savedExams = [];
                 localStorage.setItem('calendarioPlusExams', JSON.stringify(savedExams));
@@ -748,7 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
         copySyncLinkBtn.addEventListener('click', () => {
             if (!currentSyncUrl) return;
             navigator.clipboard.writeText(currentSyncUrl).then(() => {
-                alert("📋 Link di sincronizzazione copiato! Incollalo su WhatsApp o invialo al tuo telefono.");
+                alert("Link di sincronizzazione copiato! Incollalo su WhatsApp o invialo al tuo telefono.");
             }).catch(() => {
                 prompt("Copia questo link di sincronizzazione per il tuo altro dispositivo:", currentSyncUrl);
             });
@@ -773,7 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     let doImport = true;
                     if (savedExams.length > 0) {
                         doImport = confirm(
-                            `📲 Trovati ${importedExams.length} esami dal link di sincronizzazione!\n\nVuoi aggiungerli al tuo calendario?`
+                            `Trovati ${importedExams.length} esami dal link di sincronizzazione.\n\nVuoi aggiungerli al tuo calendario?`
                         );
                     }
 
@@ -794,7 +807,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         window.history.replaceState({}, document.title, cleanUrl);
 
                         setTimeout(() => {
-                            alert(`✅ Sincronizzazione completata! ${importedExams.length} esami caricati con successo sul dispositivo.`);
+                            alert(`Sincronizzazione completata: ${importedExams.length} esami importati.`);
                         }, 300);
                     }
                 }
