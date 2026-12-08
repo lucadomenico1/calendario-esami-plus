@@ -32,7 +32,8 @@ module.exports = [
             sourceType: 'script',
             globals: { self: 'readonly', caches: 'readonly', fetch: 'readonly', URL: 'readonly' }
         },
-        rules
+        // Il service worker ha un proprio scope globale: le funzioni top-level sono corrette.
+        rules: Object.assign({}, rules, { 'no-implicit-globals': 'off' })
     },
     {
         files: ['eslint.config.js', 'scripts/**/*.js', 'tests/**/*.js'],
