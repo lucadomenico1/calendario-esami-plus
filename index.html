@@ -4,19 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Calendario Esami PLUS</title>
-    <link rel="stylesheet" href="style.css?v=12">
-    <link rel="manifest" href="manifest.json">
+    <meta name="description" content="Cerca gli appelli d'esame, salvali con il conto alla rovescia e sincronizzali tra telefono e computer con un QR code. Nessun account richiesto.">
     <meta name="theme-color" content="#cc1c12">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Calendario Esami PLUS">
+    <meta property="og:description" content="Organizza, cerca e salva i tuoi appelli d'esame.">
+    <meta property="og:image" content="logo.png">
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=13">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script src="parser.js?v=13" defer></script>
+    <script src="app.js?v=13" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Vai al contenuto</a>
+
     <header>
         <div class="container header-content">
             <div class="logo-title">
-                <a href="https://linktr.ee/CoScienze" target="_blank" rel="noopener noreferrer" class="logo-btn" id="logo-btn" title="Vai a CoScienze" aria-label="Vai a CoScienze">
-                    <img src="logo.png" alt="Logo CoScienze" class="app-logo">
+                <a href="https://linktr.ee/CoScienze" target="_blank" rel="noopener noreferrer" class="logo-btn" title="Vai a CoScienze" aria-label="Vai a CoScienze (si apre in una nuova scheda)">
+                    <img src="logo.png" alt="" class="app-logo" width="56" height="56">
                 </a>
                 <div>
                     <h1>Calendario Esami PLUS</h1>
@@ -26,119 +39,103 @@
         </div>
     </header>
 
-    <main class="container">
-        <!-- Loading Section -->
-        <section id="upload-section" class="card" style="text-align: center;">
-            <div class="upload-area" style="border: none; background: transparent; padding: 20px 10px;">
+    <main id="main" class="container">
+        <noscript>
+            <section class="card"><p>Per usare Calendario Esami PLUS attiva JavaScript nel browser.</p></section>
+        </noscript>
+
+        <section id="upload-section" class="card loading-card" aria-live="polite">
+            <div class="upload-area">
                 <div class="upload-label">
-                    <div class="app-spinner"></div>
-                    <span style="font-size: 1.25rem; font-weight: 800; letter-spacing: 0.3px;">Inizializzazione database...</span>
+                    <div class="app-spinner" aria-hidden="true"></div>
+                    <span class="loading-title">Caricamento del calendario...</span>
                 </div>
-                <p id="upload-status" style="margin-top: 10px; color: var(--inner-red); font-weight: 800; font-size: 1.05rem;">Caricamento appelli in corso...</p>
+                <p id="upload-status" class="upload-status">Caricamento appelli in corso...</p>
+                <button id="retry-btn" type="button" class="btn retry-btn hidden">Riprova</button>
             </div>
         </section>
 
         <div class="dashboard">
-            <!-- Search Section -->
-            <section id="search-section" class="card hidden">
-                <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
-                    <h2 style="margin: 0;">Cerca e Seleziona</h2>
+            <section id="search-section" class="card hidden" aria-labelledby="search-title">
+                <div class="section-title">
+                    <h2 id="search-title">Cerca e Seleziona</h2>
                 </div>
 
                 <div class="form-group">
-                    <label>1. Cerca la materia</label>
+                    <label for="subject-input">1. Cerca la materia</label>
                     <div class="autocomplete">
-                        <input type="text" id="subject-input" placeholder="Es. Algoritmi Avanzati..." autocomplete="off">
-                        <div id="autocomplete-list" class="autocomplete-items"></div>
+                        <input type="search" id="subject-input" placeholder="Es. Algoritmi Avanzati..." autocomplete="off" spellcheck="false"
+                               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="autocomplete-list">
+                        <div id="autocomplete-list" class="autocomplete-items" role="listbox" aria-label="Materie trovate"></div>
                     </div>
                 </div>
 
-                <div id="professors-container" class="form-group hidden" style="margin-top: 20px;">
-                    <label>2. Seleziona il professore</label>
-                    <div id="professors-list" class="chips-container"></div>
+                <div id="professors-container" class="form-group step hidden">
+                    <span class="label" id="professors-label">2. Seleziona il docente</span>
+                    <div id="professors-list" class="chips-container" role="group" aria-labelledby="professors-label"></div>
                 </div>
 
-                <div id="appelli-container" class="form-group hidden" style="margin-top: 20px;">
-                    <label>3. Scegli l'appello</label>
-                    <div id="appelli-list" class="results-container" style="margin-top: 10px;"></div>
+                <div id="appelli-container" class="form-group step hidden">
+                    <span class="label">3. Scegli l'appello</span>
+                    <div id="appelli-list" class="results-container" aria-live="polite"></div>
                 </div>
             </section>
 
-            <!-- Saved Exams Section -->
-            <section id="saved-exams-section" class="card">
+            <section id="saved-exams-section" class="card" aria-labelledby="saved-title">
                 <div class="saved-header">
-                    <h2 style="margin: 0;">I Tuoi Esami</h2>
+                    <h2 id="saved-title">I Tuoi Esami</h2>
                     <div class="saved-actions">
-                        <button id="sync-exams-btn" class="btn btn-action" title="Sincronizza con telefono o altro browser">Sincronizza</button>
-                        <button id="share-exams-btn" class="btn btn-action" title="Condividi i tuoi esami">Condividi</button>
-                        <button id="show-manual-form-btn" class="btn btn-action">+ Intercorso</button>
-                        <button id="clear-all-exams-btn" class="btn btn-action btn-clear" title="Svuota tutti gli esami">Svuota</button>
+                        <button id="sync-exams-btn" type="button" class="btn btn-action" title="Sincronizza con il telefono o un altro browser">Sincronizza</button>
+                        <button id="share-exams-btn" type="button" class="btn btn-action" title="Condividi l'elenco dei tuoi esami">Condividi</button>
+                        <button id="show-manual-form-btn" type="button" class="btn btn-action" title="Aggiungi una prova intercorso">+ Intercorso</button>
+                        <button id="clear-all-exams-btn" type="button" class="btn btn-action btn-clear" title="Rimuovi tutti gli esami salvati">Svuota</button>
                     </div>
                 </div>
 
-                <!-- Manual Form -->
-                <div id="manual-exam-form" class="hidden" style="background: var(--white); padding: 20px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-                    <h3 style="margin-bottom: 15px; color: var(--text-dark-red); font-family: 'Fredoka', sans-serif; font-size: 1.2rem;">Aggiungi Prova Intercorso</h3>
-                    <input type="text" id="manual-exam-name" placeholder="Nome Materia" class="custom-input">
-                    <input type="text" id="manual-prof-name" placeholder="Professore (Opzionale)" class="custom-input">
-                    <div style="display: flex; gap: 10px; margin-top: 5px;">
-                        <input type="date" id="manual-date" class="custom-input" style="flex: 1;">
-                        <input type="time" id="manual-time" class="custom-input" style="flex: 1;">
+                <form id="manual-exam-form" class="manual-form hidden" novalidate>
+                    <h3>Aggiungi prova intercorso</h3>
+                    <label class="sr-only" for="manual-exam-name">Nome materia</label>
+                    <input type="text" id="manual-exam-name" placeholder="Nome materia" class="custom-input" maxlength="120" required>
+                    <label class="sr-only" for="manual-prof-name">Docente</label>
+                    <input type="text" id="manual-prof-name" placeholder="Docente (opzionale)" class="custom-input" maxlength="100">
+                    <div class="form-row">
+                        <label class="sr-only" for="manual-date">Data</label>
+                        <input type="date" id="manual-date" class="custom-input" required>
+                        <label class="sr-only" for="manual-time">Orario</label>
+                        <input type="time" id="manual-time" class="custom-input">
                     </div>
-                    <input type="text" id="manual-room" placeholder="Aula o Note (Opzionale)" class="custom-input" style="margin-top: 5px;">
-                    <div style="display: flex; gap: 10px; margin-top: 15px;">
-                        <button id="save-manual-btn" class="btn" style="background: var(--inner-red); color: white;">Salva</button>
-                        <button id="cancel-manual-btn" class="btn btn-danger">Annulla</button>
+                    <label class="sr-only" for="manual-room">Aula o note</label>
+                    <input type="text" id="manual-room" placeholder="Aula o note (opzionale)" class="custom-input" maxlength="120">
+                    <div class="form-row form-actions">
+                        <button id="save-manual-btn" type="submit" class="btn btn-primary">Salva</button>
+                        <button id="cancel-manual-btn" type="button" class="btn btn-danger">Annulla</button>
                     </div>
-                </div>
+                </form>
 
-                <div id="saved-exams-list" class="saved-container">
+                <div id="saved-exams-list" class="saved-container" aria-live="polite">
                     <p class="empty-state">Nessun esame salvato.</p>
                 </div>
             </section>
         </div>
 
-        <!-- Sync Modal -->
         <div id="sync-modal" class="modal-overlay hidden">
-            <div class="modal-content fade-in">
+            <div class="modal-content fade-in" role="dialog" aria-modal="true" aria-labelledby="sync-title" aria-describedby="sync-description">
                 <div class="modal-header">
-                    <h3>Sincronizza Dispositivo</h3>
-                    <button id="close-sync-modal" class="close-btn">&times;</button>
+                    <h3 id="sync-title">Sincronizza dispositivo</h3>
+                    <button id="close-sync-modal" type="button" class="close-btn" aria-label="Chiudi">&times;</button>
                 </div>
-                <p style="font-size: 0.95rem; opacity: 0.9; margin: 15px 0 10px 0; line-height: 1.4;">
-                    Inquadra questo QR code con la fotocamera del tuo telefono per importare all'istante i tuoi esami su qualsiasi browser:
+                <p id="sync-description" class="modal-text">
+                    Inquadra il QR code con la fotocamera del telefono per importare subito i tuoi esami su un altro browser.
                 </p>
                 <div id="qrcode-container" class="qrcode-wrapper"></div>
-                <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
-                    <button id="copy-sync-link-btn" class="btn" style="background: var(--inner-red); color: white; width: 100%;">Copia Link di Sincronizzazione</button>
-                    <button id="cancel-sync-modal-btn" class="btn btn-danger" style="margin-top: 0; width: 100%;">Chiudi</button>
+                <div class="modal-actions">
+                    <button id="copy-sync-link-btn" type="button" class="btn btn-primary">Copia link di sincronizzazione</button>
+                    <button id="cancel-sync-modal-btn" type="button" class="btn btn-danger">Chiudi</button>
                 </div>
             </div>
         </div>
-
     </main>
 
-    <script src="app.js?v=12"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js?v=12').then((reg) => {
-                    reg.update();
-                    console.log('ServiceWorker registrato e aggiornato.', reg.scope);
-                }).catch((err) => {
-                    console.error('Errore ServiceWorker:', err);
-                });
-            });
-
-            // Se il service worker si aggiorna, ricarica automaticamente una volta sola per mostrare la nuova versione
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!refreshing) {
-                    refreshing = true;
-                    window.location.reload();
-                }
-            });
-        }
-    </script>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

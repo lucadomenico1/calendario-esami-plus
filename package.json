@@ -1,9 +1,16 @@
 {
   "name": "calendarioplus",
-  "version": "1.0.0",
-  "main": "app.js",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Calendario Esami PLUS - PWA per cercare, salvare e sincronizzare gli appelli d'esame universitari.",
+  "main": "parser.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "lint": "npx --yes eslint@9 .",
+    "extract-text": "node scripts/extract-pdf-text.js"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "repository": {
     "type": "git",
@@ -21,7 +28,6 @@
     "url": "https://github.com/lucadomenico1/calendario-esami-plus/issues"
   },
   "homepage": "https://github.com/lucadomenico1/calendario-esami-plus#readme",
-  "description": "Calendario Esami PLUS - WebApp PWA creata per consultare, cercare e salvare gli appelli d'esame universitari.",
   "dependencies": {
     "pdfjs-dist": "^3.11.174"
   }
